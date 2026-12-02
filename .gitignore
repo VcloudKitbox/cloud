@@ -1,0 +1,18 @@
+/vendor/
+/node_modules/
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+/database/*.sqlite
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+npm-debug.log
+.DS_Store
+/.idea
+/.vscode
+# offline package list used only in the build sandbox
+/composer.local.json
+/composer.local.lock

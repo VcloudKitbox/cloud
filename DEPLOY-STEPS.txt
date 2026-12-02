@@ -1,0 +1,61 @@
+VCLOUD-KITBOX CONTRACTS PORTAL — DEPLOY FROM GITHUB (portal.kitbox.cloud)
+=========================================================================
+
+The code lives in a private GitHub repository. The server reads it with a read-only deploy key,
+installs it, and pulls the latest version whenever you upgrade. Every push also runs the tests on GitHub.
+
+Before you start
+----------------
+1. A server: the Vcloud-Kitbox Books VPS (separate folder /var/www/vck-portal, database vck_portal,
+   Nginx site and backups), or a new Contabo VPS with Ubuntu 24.04.
+2. DNS: an A record   portal  →  <SERVER-IP>   on kitbox.cloud ("DNS only" on Cloudflare).
+3. Key login from your Mac to the server (e.g. `ssh vcloud-books` works without a password).
+
+First install (about 10 minutes)
+--------------------------------
+1. Copy the script to the server (it is in the repository too):
+      scp ~/Sites/vck-portal/deploy.sh vcloud-books:/root/vck-deploy.sh
+2. Run it with your repository address:
+      ssh vcloud-books "bash /root/vck-deploy.sh portal.kitbox.cloud admin@kitbox.cloud git@github.com:<OWNER>/vck-portal.git"
+3. The first run stops and prints a deploy key (one line starting ssh-ed25519). On GitHub open the repository →
+   Settings → Deploy keys → Add deploy key, paste it, leave "Allow write access" OFF, save.
+4. Run the same command again. It installs everything and prints the admin sign-in at the end
+   (also saved in /root/vck-portal-credentials.txt). Sign in at https://portal.kitbox.cloud and set up two-factor sign-in.
+If anything fails, copy the last 20 lines of the output into the chat.
+
+Upgrading (after pushing new code to main)
+------------------------------------------
+      ssh vcloud-books "bash /var/www/vck-portal/deploy.sh portal.kitbox.cloud"
+It pulls the latest main, migrates the database and keeps .env, documents, users and settings.
+Check the green tick on GitHub (Actions → Tests) before upgrading.
+
+Connect it to Vcloud-Kitbox Books (required — billing needs it)
+--------------------------------------------------------------
+1. In Books: Settings → API & Webhooks → create a Full Access token named "Contracts Portal".
+2. Same page: add a webhook  URL https://portal.kitbox.cloud/webhooks/vcloud-books  events invoice.*,payment.*
+   and copy the signing secret it shows once.
+3. On the server:   nano /var/www/vck-portal/.env
+       VCLOUD_BOOKS_URL=https://books.kitbox.cloud      (Books' real address)
+       VCLOUD_BOOKS_TOKEN=<the token>
+       VCLOUD_BOOKS_WEBHOOK_SECRET=<the secret>
+   then:   cd /var/www/vck-portal && sudo -u www-data php artisan optimize
+4. In the portal: Settings → Vcloud-Kitbox Books → Test Connection; in Books click Send Test on the webhook.
+5. Settings → Vcloud-Kitbox Books → "Match by Name and Bring In Invoices".
+
+Card payments (Paystack)
+------------------------
+The SAME Paystack secret key as Books goes in .env (PAYSTACK_SECRET_KEY, PAYSTACK_PUBLIC_KEY), then php artisan optimize.
+Paystack's webhook URL stays pointed at Books (https://books.kitbox.cloud/paystack/webhook): Books records every
+card payment the portal takes, because each charge carries the Books invoice ID.
+
+Email (Brevo)
+-------------
+In .env: MAIL_MAILER=brevo, BREVO_API_KEY=…, MAIL_FROM_ADDRESS=contracts@kitbox.cloud (verified in Brevo),
+MAIL_FROM_NAME="Vcloud-Kitbox Nigeria Ltd", then php artisan optimize.
+
+What runs on its own (cron, Lagos time)
+---------------------------------------
+05:30 contracts:check · 06:00 billing:run · 10:00 autopay:run · hourly books:sync
+
+Never commit .env (it holds the Books token, Paystack key and FILES_KEY) — .gitignore already keeps it out.
+Backups: nightly to /var/backups/vck-portal (14 days); save FILES_KEY from .env in your password manager.
