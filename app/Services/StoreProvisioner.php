@@ -347,7 +347,7 @@ class StoreProvisioner
     private static function date($v): ?string
     {
         if ($v === null || $v === '') return null;
-        if (is_numeric($v)) return Carbon::createFromTimestamp((int) ($v > 99999999999 ? $v / 1000 : $v))->toDateString();
+        if (is_numeric($v)) return Carbon::createFromTimestamp((int) ($v > 99999999999 ? $v / 1000 : $v), config('app.timezone'))->toDateString();   // RC timestamps; Carbon 3 would read them as UTC
         return rescue(fn () => Carbon::parse((string) $v)->toDateString(), null, false);
     }
 
