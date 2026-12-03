@@ -48,6 +48,27 @@ The SAME Paystack secret key as Books goes in .env (PAYSTACK_SECRET_KEY, PAYSTAC
 Paystack's webhook URL stays pointed at Books (https://books.kitbox.cloud/paystack/webhook): Books records every
 card payment the portal takes, because each charge carries the Books invoice ID.
 
+Hosting store (ResellerClub)
+----------------------------
+1. In the ResellerClub panel: Settings → API → View API Key. Your reseller ID is in the top-right user menu.
+2. Same page: under "Whitelist your IP Addresses" add this server's PUBLIC IP (find it with:  curl -4 ifconfig.me  on the server). Save.
+   RC refuses every call from an IP that is not on this list.
+3. On the server:   nano /var/www/vck-portal/.env
+       RESELLERCLUB_RESELLER_ID=<reseller id>
+       RESELLERCLUB_API_KEY=<api key>
+       RESELLERCLUB_TEST=true          (first: RC's demo API, where nothing real is ordered; set false to go live)
+   then:   cd /var/www/vck-portal && sudo -u www-data php artisan optimize
+4. Test:   sudo -u www-data php artisan store:check
+   It must list your plans with prices. Compare one price with RC → Settings → Pricing → Customer Pricing.
+   A product showing NOT FOUND needs the product key your account uses in config/store.php (the command lists all keys).
+5. In the portal: Settings → Hosting Store
+   - Selling Currency = your RC account's selling currency (Paystack must accept it: Settings → Card Payments)
+   - Default Nameservers (RC panel → Settings → Default Name Servers) — required to register domains
+   - Domain extensions and products on sale; then "Test Connection & Refresh Prices".
+6. Place one real low-cost order (e.g. a cheap domain) end to end before announcing the store at https://portal.kitbox.cloud/store
+7. Keep funds in the RC account: orders are paid from it the moment the customer's card payment clears.
+   If funds run out, orders wait under Store Orders → Needs Attention and staff are emailed; top up, then click Retry Set-Up.
+
 Email (Brevo)
 -------------
 In .env: MAIL_MAILER=brevo, BREVO_API_KEY=…, MAIL_FROM_ADDRESS=contracts@kitbox.cloud (verified in Brevo),
@@ -55,7 +76,7 @@ MAIL_FROM_NAME="Vcloud-Kitbox Nigeria Ltd", then php artisan optimize.
 
 What runs on its own (cron, Lagos time)
 ---------------------------------------
-05:30 contracts:check · 06:00 billing:run · 10:00 autopay:run · hourly books:sync
+05:30 contracts:check · 06:00 billing:run · 10:00 autopay:run · hourly books:sync · every 10 min store:reconcile · 04:30 store:sync
 
 Never commit .env (it holds the Books token, Paystack key and FILES_KEY) — .gitignore already keeps it out.
 Backups: nightly to /var/backups/vck-portal (14 days); save FILES_KEY from .env in your password manager.

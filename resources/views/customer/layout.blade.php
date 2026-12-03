@@ -13,12 +13,13 @@
 <header class="gp-top"><div class="in">
     <a href="{{ route('customer.home') }}"><img src="{{ asset('images/logo.png') }}" alt="Vcloud-Kitbox Nigeria Ltd"></a>
     <span class="who">Signed in as <b>{{ $me->name }}</b> · {{ $c?->name }}</span>
+    @if(\App\Support\Settings::bool('store.enabled') && app(\App\Services\ResellerClub::class)->configured())<a class="gp-btn s" href="{{ route('store.home') }}">{{ icon('cart', 15) }} Buy Domains &amp; Hosting</a>@endif
     <a class="gp-btn s" href="{{ route('customer.account') }}">{{ icon('user', 15) }} My Account</a>
     <form method="post" action="{{ route('logout') }}">@csrf<button class="gp-btn s">{{ icon('logout', 15) }} Sign Out</button></form>
 </div>
 <nav class="gp-nav" aria-label="Customer area"><div class="in">
-    @foreach([['customer.home', 'Overview', 'dashboard'], ['customer.services', 'My Services', 'satellite'], ['customer.contracts', 'Contracts', 'contract'], ['customer.invoices', 'Invoices', 'invoice'], ['customer.statement', 'Statement', 'list'], ['customer.cards', 'Payment Methods', 'payment'], ['customer.requests', 'Requests', 'inbox']] as [$r, $l, $i])
-        <a href="{{ route($r) }}" class="{{ $cur === $r || ($r !== 'customer.home' && str_starts_with($cur, $r . '.')) ? 'on' : '' }}">{{ icon($i, 16) }} {{ $l }}</a>
+    @foreach([['customer.home', 'Overview', 'dashboard'], ['customer.services', 'My Services', 'satellite'], ['customer.hosting', 'Domains & Hosting', 'globe'], ['customer.contracts', 'Contracts', 'contract'], ['customer.invoices', 'Invoices', 'invoice'], ['customer.statement', 'Statement', 'list'], ['customer.cards', 'Payment Methods', 'payment'], ['customer.requests', 'Requests', 'inbox']] as [$r, $l, $i])
+        <a href="{{ route($r) }}" class="{{ $cur === $r || ($r !== 'customer.home' && str_starts_with($cur, $r . '.')) || ($r === 'customer.hosting' && str_starts_with($cur, 'customer.orders')) ? 'on' : '' }}">{{ icon($i, 16) }} {{ $l }}</a>
     @endforeach
 </div></nav>
 </header>

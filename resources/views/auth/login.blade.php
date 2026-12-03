@@ -14,6 +14,7 @@
         <label class="f check"><input type="checkbox" name="remember" value="1"> Keep Me Signed In</label>
         <button class="btn p" style="justify-content:center">Sign In</button>
         <a href="{{ route('password.request') }}" class="small" style="text-align:center">Forgot Your Password?</a>
+        @if(\App\Support\Settings::bool('store.enabled') && app(\App\Services\ResellerClub::class)->configured())<a href="{{ route('store.home') }}" class="small" style="text-align:center">New here? Buy domains, hosting &amp; email online</a>@endif
     </div>
 </form>
 </body></html>

@@ -20,6 +20,7 @@ class Autopay
         $retry = max(1, (int) setting('autopay.retry_days', 2));
         $max = max(1, (int) setting('autopay.max_attempts', 3));
         return Invoice::with('customer')->open()->whereNotNull('books_id')
+            ->where('source', '!=', 'store')   // store orders are paid at checkout, never by saved card
             ->when($timing === 'due', fn ($q) => $q->where(fn ($w) => $w->whereDate('due_date', '<=', today())->orWhereNull('due_date')))
             ->when($timing !== 'due', fn ($q) => $q->whereDate('date', '<=', today()))
             ->whereHas('customer.cards', fn ($q) => $q->where('autopay', true))

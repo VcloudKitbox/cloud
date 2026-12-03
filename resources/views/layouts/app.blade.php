@@ -4,6 +4,7 @@
         'requests' => \App\Models\ServiceRequest::where('status', 'open')->count(),
         'overdue' => \App\Models\Invoice::open()->whereDate('due_date', '<', today())->count(),
         'problems' => \App\Models\BillingRunItem::whereIn('status', ['failed', 'skipped'])->where('created_at', '>=', now()->subDays(7))->count(),
+        'store' => \App\Models\StoreOrder::whereIn('status', ['partially_failed', 'failed'])->count(),
     ], [], false);
     $nav = [
         ['Overview', [['Dashboard', 'dashboard', 'dashboard', 'view']]],
@@ -16,6 +17,7 @@
             ['One-Off Charges', 'charges.index', 'plus-circle', 'view'], ['Invoices', 'invoices.index', 'invoice', 'view', $ct['overdue'] ?? 0, true], ['Card Payments', 'payments.index', 'payment', 'view'],
         ]],
         ['Customers', [['Requests', 'requests.index', 'inbox', 'view', $ct['requests'] ?? 0, true]]],
+        ['Online Store', [['Store Orders', 'store-orders.index', 'cart', 'view', $ct['store'] ?? 0, true], ['Domains & Hosting', 'store-services.index', 'globe', 'view']]],
         ['Admin', [['Settings', 'settings.show', 'settings', 'settings'], ['Users', 'users.index', 'user', 'settings'], ['Activity Log', 'activity', 'activity', 'settings']]],
     ];
     $current = request()->route()?->getName() ?? '';

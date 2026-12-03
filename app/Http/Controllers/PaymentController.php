@@ -66,9 +66,19 @@ class PaymentController extends Controller
                 Activity::log($a->kind === 'card_setup' ? 'saved a card for automatic payments' : 'paid online ' . money($a->amount, $a->currency), $a->invoice ?? $a->customer);
             }
         }
+        // a paid store order is set up at ResellerClub straight away (store:reconcile catches any callback that never arrives)
+        if ($a->kind === 'store' && $a->status === 'success' && $a->storeOrder) {
+            try { app(\App\Services\StoreProvisioner::class)->paid($a); } catch (\Throwable $e) { \Illuminate\Support\Facades\Log::error('Store provisioning crashed', ['attempt' => $a->id, 'e' => $e->getMessage()]); }
+        }
         $user = $r->user();
         if (!$user || $user->customer_id !== $a->customer_id) return response('Payment ' . ($a->status === 'success' || $a->status === 'refunded' ? 'received. Thank you.' : 'not completed.'));
         $ok = in_array($a->status, ['success', 'refunded']);
+        if ($a->kind === 'store') {
+            app(\App\Services\StoreCart::class)->clear();
+            return redirect()->route('customer.orders.show', $a->store_order_id)->with($ok ? 'ok' : 'warn', $ok
+                ? 'Payment received — thank you. Your order is being set up; this page shows each item as it completes.'
+                : 'The payment was not completed' . ($a->message ? ': ' . $a->message : '') . '. You can try again from this page.');
+        }
         if ($a->kind === 'card_setup') return redirect()->route('customer.cards')->with($ok ? 'ok' : 'warn', $ok ? 'Card saved for automatic payments. The ₦' . number_format($a->amount) . ' check charge has been refunded.' : 'The card was not saved: ' . ($a->message ?: 'payment not completed') . '.');
         return redirect()->route('customer.invoices.show', $a->invoice_id)->with($ok ? 'ok' : 'warn', $ok
             ? 'Payment received — thank you.' . ($a->save_card ? ' Your card is saved for automatic payments.' : '') . ' It shows as paid once our accounts system records it, usually within a minute.'

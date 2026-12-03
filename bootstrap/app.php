@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => \App\Http\Middleware\EnsureActive::class,
             'staff' => \App\Http\Middleware\StaffOnly::class,
             'customer' => \App\Http\Middleware\CustomerOnly::class,
+            'store' => \App\Http\Middleware\StoreOpen::class,
         ]);
         // Books signs its webhooks (X-Vcloud-Signature); there is no browser session to carry a CSRF token
         $middleware->validateCsrfTokens(except: ['webhooks/vcloud-books']);
@@ -31,7 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // business-rule errors (RuntimeException, Books refusals) are shown on the page instead of a 500
         $exceptions->render(function (\RuntimeException $e, Request $request) {
             if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface || $e instanceof \PDOException || $e instanceof \Illuminate\Database\QueryException) return null;
-            if (!($e instanceof \App\Services\BooksException) && get_class($e) !== \RuntimeException::class) return null;
+            if (!($e instanceof \App\Services\BooksException) && !($e instanceof \App\Services\ResellerClubException) && get_class($e) !== \RuntimeException::class) return null;
             if ($request->expectsJson()) return response()->json(['message' => $e->getMessage()], 422);
             return back()->withInput()->withErrors(['general' => $e->getMessage()]);
         });

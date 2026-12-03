@@ -1,0 +1,63 @@
+/* Hosting store — builds on portal.css (.gp-*). */
+.st-cartlink { position: relative; }
+.st-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--gp-green); color: #fff; font-size: .75rem; font-weight: 700; }
+
+.st-hero { color: #fff; background-color: var(--gp-green);
+  background-image: repeating-radial-gradient(circle at 108% -30%, rgba(255,255,255,.09) 0 1px, transparent 1px 64px), linear-gradient(100deg, #00197a 0%, #001A85 55%, #001d92 100%);
+  border-bottom: 4px solid var(--gp-green-d); }
+.st-hero .in { max-width: 1180px; margin: 0 auto; padding: clamp(2rem, 6vw, 3.6rem) 20px clamp(1.8rem, 5vw, 3rem); }
+.st-hero h1 { margin: 0; font: 500 clamp(2rem, 5vw, 3.1rem)/1.08 var(--gp-head); color: #fff; letter-spacing: -.01em; max-width: 22ch; }
+.st-hero p { margin: .7rem 0 0; color: rgba(255,255,255,.92); max-width: 60ch; }
+.st-search { display: flex; gap: .6rem; margin-top: 1.4rem; max-width: 720px; background: #fff; padding: .45rem; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,10,60,.28); }
+.st-search input { flex: 1; min-width: 0; border: 0; font: inherit; font-size: 1.08rem; padding: .7rem .8rem; color: var(--gp-ink); background: transparent; }
+.st-search input:focus { outline: none; }
+.st-tlds { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .9rem; }
+.st-tlds span { padding: .2rem .65rem; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-size: .88rem; font-weight: 600; }
+
+.st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+.st-tile { display: flex; flex-direction: column; gap: .45rem; background: #fff; border: 1px solid var(--gp-line); border-radius: 14px; padding: 1.25rem; color: inherit; text-decoration: none; box-shadow: 0 1px 2px rgba(15,22,43,.04); transition: border-color .12s, box-shadow .12s; }
+.gp a.st-tile { color: inherit; }
+.st-tile:hover { border-color: var(--gp-green); box-shadow: 0 6px 20px rgba(12,49,124,.10); text-decoration: none; }
+.st-tile h3 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: .55rem; }
+.st-tile p { margin: 0; color: var(--gp-muted); font-size: .95rem; flex: 1; }
+.st-tile .from { font-size: .9rem; color: var(--gp-muted); }
+.st-tile .from b { font: 500 1.35rem var(--gp-head); color: var(--gp-slate); }
+.st-ic { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--gp-tint); color: var(--gp-green-d); flex: none; }
+
+.st-results { display: grid; gap: .6rem; }
+.st-dom { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: .9rem 1.1rem; background: #fff; border: 1px solid var(--gp-line); border-radius: 12px; }
+.st-dom.first { border-color: var(--gp-green); box-shadow: 0 0 0 3px rgba(12,77,196,.12); }
+.st-dom .nm { font: 500 1.15rem var(--gp-head); color: var(--gp-slate); flex: 1 1 220px; overflow-wrap: anywhere; }
+.st-dom .pr { font-variant-numeric: tabular-nums; text-align: right; }
+.st-dom .pr b { display: block; font-size: 1.08rem; }
+.st-dom .pr small { color: var(--gp-muted); }
+.st-dom form { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.st-dom select, .st-dom input[type=text] { font: inherit; font-size: .92rem; min-height: 40px; padding: .35rem .55rem; border: 1px solid #C3C7CE; border-radius: 8px; background: #fff; }
+
+.st-plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; align-items: stretch; }
+.st-plan { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--gp-line); border-radius: 14px; padding: 1.3rem; }
+.st-plan h3 { margin: 0 0 .2rem; font-size: 1.3rem; }
+.st-plan .price { margin: .2rem 0 .8rem; color: var(--gp-muted); font-size: .9rem; }
+.st-plan .price b { font: 500 2rem/1.1 var(--gp-head); color: var(--gp-slate); }
+.st-plan ul { margin: 0 0 1rem; padding: 0; list-style: none; display: grid; gap: .3rem; font-size: .92rem; flex: 1; }
+.st-plan li { display: flex; gap: .45rem; align-items: flex-start; }
+.st-plan li .ic { color: var(--gp-green); margin-top: .2rem; }
+.st-plan form { display: grid; gap: .6rem; }
+.st-form select, .st-form input:not([type=checkbox]):not([type=radio]), .st-plan select, .st-plan input:not([type=checkbox]) { font: inherit; font-size: 1rem; min-height: 44px; padding: .5rem .7rem; border: 1px solid #C3C7CE; border-radius: 8px; background: #fff; color: var(--gp-ink); width: 100%; box-sizing: border-box; }
+.st-form select:focus, .st-form input:focus, .st-plan select:focus, .st-plan input:focus { outline: none; border-color: var(--gp-green); box-shadow: 0 0 0 3px rgba(12,49,124,.18); }
+.st-form .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .9rem; }
+.st-form label { display: grid; gap: .3rem; font-size: .88rem; font-weight: 600; color: var(--gp-slate); }
+.st-form .err { color: var(--gp-red); font-weight: 500; font-size: .85rem; }
+.st-phone { display: grid; grid-template-columns: 90px 1fr; gap: .5rem; }
+
+.st-total { display: flex; justify-content: space-between; align-items: baseline; padding: .9rem 0 0; margin-top: .6rem; border-top: 1px solid var(--gp-line); }
+.st-total b { font: 500 1.7rem var(--gp-head); color: var(--gp-slate); }
+.st-kv { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.2rem; margin: 0; font-size: .95rem; }
+.st-kv dt { color: var(--gp-muted); } .st-kv dd { margin: 0; overflow-wrap: anywhere; }
+.st-steps { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.st-steps li { display: flex; gap: .7rem; align-items: flex-start; padding: .8rem 1rem; border: 1px solid var(--gp-line); border-radius: 10px; background: #fff; }
+.st-steps li .st-ic { width: 30px; height: 30px; }
+.st-steps li.done .st-ic { background: #E4F4EC; color: #1A7F4E; }
+.st-steps li.failed .st-ic { background: var(--gp-red-soft); color: var(--gp-red); }
+.st-steps li .t { flex: 1; } .st-steps li .t small { display: block; color: var(--gp-muted); }
+@media (max-width: 600px) { .st-search { flex-direction: column; } .st-dom .pr { text-align: left; } }

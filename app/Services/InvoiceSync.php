@@ -36,6 +36,9 @@ class InvoiceSync
         // an online payment we started has now reached the books
         if (!$wasPaid && (float) $inv->balance <= 0 && $inv->status === 'paid') {
             PaymentAttempt::where('invoice_id', $inv->id)->where('status', 'success')->whereNull('books_confirmed_at')->update(['books_confirmed_at' => now()]);
+            // a store order paid another way (from the invoice, or by bank transfer recorded in Books): store:reconcile sets it up within minutes
+            \App\Models\StoreOrder::where('invoice_id', $inv->id)->whereNull('paid_at')->where('status', 'pending_payment')
+                ->update(['paid_at' => now(), 'status' => 'paid', 'error' => null]);
         }
         return $inv;
     }

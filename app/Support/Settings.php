@@ -29,6 +29,14 @@ class Settings
         'autopay.retry_days' => '2',
         'paystack.currencies' => 'NGN,USD',
         'paystack.card_setup_amount' => '50',       // NGN charged and refunded to authorise a card without paying an invoice
+        'store.enabled' => '1',                     // the public hosting store at /store
+        'store.currency' => 'NGN',                  // must match the selling currency of the ResellerClub account
+        'store.products' => 'hosting,wordpress,email,ssl,vps',
+        'store.tlds' => 'com,com.ng,ng,net,org,co,online,info',
+        'store.default_ns' => '',                   // nameservers for new domains, comma-separated (RC panel → Settings → Default Name Servers)
+        'store.privacy' => '1',                     // switch on privacy protection for new domains where the registry allows it
+        'store.order_prefix' => 'ORD-', 'counter.store_order' => '1000',
+        'store.reminder_days' => '30',              // remind customers this many days before a domain or service expires
     ];
 
     public static function get(string $key, $default = null)
