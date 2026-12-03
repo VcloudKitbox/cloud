@@ -207,10 +207,11 @@ class BillingEngine
         });
     }
 
-    private function ensureClient(Customer $c): int
+    /** The customer's client id in Books, creating the client when allowed ($force: always, e.g. for online store sign-ups). */
+    public function ensureClient(Customer $c, bool $force = false): int
     {
         if ($c->books_client_id) return (int) $c->books_client_id;
-        if (!Settings::bool('billing.create_clients')) throw new \RuntimeException($c->name . ' is not linked to a client in Books.');
+        if (!$force && !Settings::bool('billing.create_clients')) throw new \RuntimeException($c->name . ' is not linked to a client in Books.');
         $lines = preg_split('/\r?\n/', (string) $c->address);
         $data = $this->books->createClient(array_filter([
             'name' => $c->name, 'currency' => $c->currency, 'email' => $c->billingEmail(), 'phone' => $c->phone, 'address1' => $lines[0] ?? null,

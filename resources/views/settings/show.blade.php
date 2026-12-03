@@ -52,6 +52,40 @@
     <label class="f check"><input type="checkbox" name="create_customers" value="1"> Also add every Books client that has no customer here yet (to start the portal from Books' client list)</label>
     <div class="actions" style="margin-top:10px"><button class="btn p">Match by Name and Bring In Invoices</button></div>
 </form>
+@elseif($tab === 'store')
+<div class="card">
+    <h2>{{ icon('globe') }} ResellerClub Connection</h2>
+    @if($rc['configured'])
+        <p>Reseller <b>{{ config('services.resellerclub.reseller_id') }}</b> on the {!! $rc['test'] ? '<span class="pill amber">Demo API</span> (test.httpapi.com — nothing real is ordered)' : '<span class="pill green">Live API</span>' !!}.</p>
+        <form method="post" action="{{ route('settings.store-test') }}">@csrf<button class="btn">{{ icon('zap', 15) }} Test Connection &amp; Refresh Prices</button></form>
+        @if($rc['report'])
+            <table class="t" style="margin-top:12px"><thead><tr><th>Product</th><th>On Sale</th><th>RC Product Key</th><th class="r">Plans Found</th></tr></thead>
+            @foreach($rc['report']['products'] as $code => $p)<tr><td>{{ $p['label'] }}</td><td>{{ $p['enabled'] ? 'Yes' : 'No' }}</td>
+                <td>{!! $p['key'] ? e($p['key']) : '<span class="neg">not in your RC account (tried ' . e(implode(', ', $p['candidates'])) . ')</span>' !!}</td><td class="r">{{ $p['plans'] }}</td></tr>@endforeach</table>
+            <p class="small muted">{{ $rc['report']['domain_keys'] }} domain extensions priced. Other product keys in the account: {{ implode(', ', $rc['report']['all_keys']) }}</p>
+        @endif
+    @else
+        <div class="flash err">{{ icon('alert') }} <div>Not connected. In ResellerClub: Settings → API → View API Key, and whitelist this server's public IP on the same page. Put RESELLERCLUB_RESELLER_ID and RESELLERCLUB_API_KEY in this server's .env (RESELLERCLUB_TEST=true to try the demo API first), then run <code>php artisan config:cache</code>.</div></div>
+    @endif
+    <p class="small muted" style="margin-top:10px">Orders are placed with your RC account's funds as soon as the customer's card payment is confirmed. Keep the RC balance topped up; if funds run out, the order shows under Store Orders → Needs Attention and staff are emailed.</p>
+</div>
+<form method="post" action="{{ route('settings.update', 'store') }}" class="card">@csrf
+    <h2>{{ icon('cart') }} Hosting Store</h2>
+    <div class="grid g4">
+        <label class="f check span4"><input type="checkbox" name="store_enabled" value="1" @checked($on('store.enabled'))> Open the public store at <a href="{{ url('/store') }}" target="_blank" rel="noopener">{{ url('/store') }}</a></label>
+        <label class="f">Selling Currency<input name="store_currency" value="{{ setting('store.currency') }}" maxlength="3"><span class="hint">Must be the selling currency of your RC account, and one Paystack accepts.</span></label>
+        <label class="f">Order Number Prefix<input name="store_order_prefix" value="{{ setting('store.order_prefix') }}"></label>
+        <label class="f">Renewal Reminder (Days Before)<input type="number" min="1" max="90" name="store_reminder_days" value="{{ setting('store.reminder_days') }}"></label>
+        <div class="f span4"><span>Products On Sale</span><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:4px">
+            @php $onSale = explode(',', (string) setting('store.products')); @endphp
+            @foreach(config('store.products') as $code => $p)<label class="check"><input type="checkbox" name="store_products[]" value="{{ $code }}" @checked(in_array($code, $onSale))> {{ $p['label'] }}</label>@endforeach
+        </div></div>
+        <label class="f span2">Domain Extensions in Search<input name="store_tlds" value="{{ setting('store.tlds') }}"><span class="hint">Comma-separated, most popular first, e.g. com,com.ng,ng,net,org</span></label>
+        <label class="f span2">Default Nameservers for New Domains<input name="store_default_ns" value="{{ setting('store.default_ns') }}" placeholder="ns1.example.com, ns2.example.com"><span class="hint">From RC: Settings → Default Name Servers (or your hosting nameservers). Required to register domains.</span></label>
+        <label class="f check span4"><input type="checkbox" name="store_privacy" value="1" @checked($on('store.privacy'))> Switch on privacy protection for new domains where the registry allows it</label>
+    </div>
+    <div class="actions" style="margin-top:14px"><button class="btn p">Save</button></div>
+</form>
 @elseif($tab === 'contracts')
 <form method="post" action="{{ route('settings.update', 'contracts') }}" class="card">@csrf
     <h2>{{ icon('contract') }} Contracts</h2>

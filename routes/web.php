@@ -9,6 +9,7 @@ use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\ContractController;
 use App\Http\Controllers\CustomerArea;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CustomerStoreController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\InvoiceController;
@@ -16,6 +17,8 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\RequestController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\StoreAdminController;
+use App\Http\Controllers\StoreController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +34,20 @@ Route::get('/forgot-password', [AuthController::class, 'forgot'])->name('passwor
 Route::post('/forgot-password', [AuthController::class, 'sendLink'])->middleware('throttle:5,1')->name('password.email');
 Route::get('/set-password/{token}', [AuthController::class, 'resetForm'])->name('password.reset');
 Route::post('/set-password', [AuthController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
+
+// ---------------------------------------------------------------- public hosting store (ResellerClub), open to everyone
+Route::middleware('store')->prefix('store')->name('store.')->group(function () {
+    Route::get('/', [StoreController::class, 'home'])->name('home');
+    Route::get('/domains', [StoreController::class, 'domains'])->middleware('throttle:40,1')->name('domains');
+    Route::get('/cart', [StoreController::class, 'cart'])->name('cart');
+    Route::post('/cart/domain', [StoreController::class, 'addDomain'])->middleware('throttle:30,1')->name('cart.domain');
+    Route::post('/cart/product', [StoreController::class, 'addProduct'])->middleware('throttle:30,1')->name('cart.product');
+    Route::put('/cart/{id}', [StoreController::class, 'updateItem'])->name('cart.update');
+    Route::delete('/cart/{id}', [StoreController::class, 'removeItem'])->name('cart.remove');
+    Route::get('/checkout', [StoreController::class, 'checkout'])->name('checkout');
+    Route::post('/checkout', [StoreController::class, 'placeOrder'])->middleware('throttle:8,1')->name('checkout.place');
+    Route::get('/{product}', [StoreController::class, 'product'])->where('product', '[a-z]+')->name('product');
+});
 
 // ---------------------------------------------------------------- machine-to-machine
 Route::post('/webhooks/vcloud-books', BooksWebhookController::class)->name('webhooks.books');
@@ -60,6 +77,14 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::delete('/payment-methods/{card}', [CustomerArea::class, 'removeCard'])->name('cards.remove');
         Route::get('/requests', [CustomerArea::class, 'requests'])->name('requests');
         Route::post('/requests', [CustomerArea::class, 'storeRequest'])->middleware('throttle:20,1')->name('requests.store');
+        Route::get('/hosting', [CustomerStoreController::class, 'index'])->name('hosting');
+        Route::get('/hosting/{service}', [CustomerStoreController::class, 'show'])->name('hosting.show');
+        Route::put('/hosting/{service}/nameservers', [CustomerStoreController::class, 'nameservers'])->middleware('throttle:10,1')->name('hosting.nameservers');
+        Route::post('/hosting/{service}/refresh', [CustomerStoreController::class, 'refresh'])->middleware('throttle:10,1')->name('hosting.refresh');
+        Route::post('/hosting/{service}/renew', [CustomerStoreController::class, 'renew'])->middleware('store')->name('hosting.renew');
+        Route::get('/orders', [CustomerStoreController::class, 'orders'])->name('orders');
+        Route::get('/orders/{order}', [CustomerStoreController::class, 'order'])->name('orders.show');
+        Route::post('/orders/{order}/pay', [CustomerStoreController::class, 'pay'])->middleware('throttle:10,1')->name('orders.pay');
         Route::get('/account', [CustomerArea::class, 'account'])->name('account');
         Route::put('/account', [CustomerArea::class, 'updateAccount'])->name('account.update');
     });
@@ -131,6 +156,15 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'pdf'])->name('invoices.pdf');
         Route::get('/payments', [InvoiceController::class, 'payments'])->name('payments.index');
 
+        Route::get('/store-orders', [StoreAdminController::class, 'orders'])->name('store-orders.index');
+        Route::get('/store-orders/{order}', [StoreAdminController::class, 'order'])->name('store-orders.show');
+        Route::get('/store-services', [StoreAdminController::class, 'services'])->name('store-services.index');
+        Route::middleware('ability:billing')->group(function () {
+            Route::post('/store-orders/{order}/retry', [StoreAdminController::class, 'retry'])->middleware('throttle:10,1')->name('store-orders.retry');
+            Route::post('/store-orders/{order}/cancel', [StoreAdminController::class, 'cancel'])->name('store-orders.cancel');
+            Route::post('/store-services/{service}/refresh', [StoreAdminController::class, 'refresh'])->middleware('throttle:20,1')->name('store-services.refresh');
+        });
+
         Route::get('/requests', [RequestController::class, 'index'])->name('requests.index');
         Route::put('/requests/{serviceRequest}', [RequestController::class, 'update'])->middleware('ability:requests')->name('requests.update');
 
@@ -139,6 +173,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/settings/{tab}', [SettingsController::class, 'update'])->name('settings.update');
             Route::post('/settings-books/test', [SettingsController::class, 'testBooks'])->name('settings.books-test');
             Route::post('/settings-books/import-clients', [SettingsController::class, 'importClients'])->name('settings.import-clients');
+            Route::post('/settings-store/test', [SettingsController::class, 'testStore'])->middleware('throttle:6,1')->name('settings.store-test');
             Route::get('/users', [UserController::class, 'index'])->name('users.index');
             Route::post('/users', [UserController::class, 'store'])->name('users.store');
             Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');

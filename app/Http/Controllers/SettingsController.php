@@ -10,12 +10,14 @@ use Illuminate\Http\Request;
 
 class SettingsController extends Controller
 {
-    public const TABS = ['billing' => 'Billing', 'payments' => 'Card Payments', 'books' => 'Vcloud-Kitbox Books', 'contracts' => 'Contracts', 'company' => 'Company'];
+    public const TABS = ['billing' => 'Billing', 'payments' => 'Card Payments', 'books' => 'Vcloud-Kitbox Books', 'store' => 'Hosting Store', 'contracts' => 'Contracts', 'company' => 'Company'];
 
     private const FIELDS = [
         'company' => ['company.name' => 'string', 'company.email' => 'email', 'company.phone' => 'string', 'company.address' => 'text', 'company.rc' => 'string'],
         'contracts' => ['contracts.prefix' => 'string', 'contracts.reminder_days' => 'int', 'contracts.notify_customer' => 'bool', 'currencies' => 'string'],
         'billing' => ['billing.run_time' => 'time', 'billing.lead_days' => 'int', 'billing.auto_issue' => 'bool', 'billing.auto_email' => 'bool', 'billing.create_clients' => 'bool', 'billing.show_identifier' => 'bool'],
+        'store' => ['store.enabled' => 'bool', 'store.currency' => 'string', 'store.products' => 'list', 'store.tlds' => 'string', 'store.default_ns' => 'string',
+            'store.privacy' => 'bool', 'store.reminder_days' => 'int', 'store.order_prefix' => 'string'],
         'payments' => ['autopay.enabled' => 'bool', 'autopay.timing' => 'string', 'autopay.max_attempts' => 'int', 'autopay.retry_days' => 'int', 'paystack.currencies' => 'string', 'paystack.card_setup_amount' => 'int'],
     ];
 
@@ -31,6 +33,10 @@ class SettingsController extends Controller
             $data['lastSync'] = setting('books.last_sync');
         }
         if ($tab === 'payments') $data['paystack'] = app(\App\Services\Paystack::class)->configured();
+        if ($tab === 'store') {
+            $rc = app(\App\Services\ResellerClub::class);
+            $data['rc'] = ['configured' => $rc->configured(), 'test' => $rc->testMode(), 'report' => session('rc.report')];
+        }
         return view('settings.show', $data);
     }
 
@@ -45,10 +51,14 @@ class SettingsController extends Controller
                 'int' => (string) max(0, (int) $v),
                 'email' => filter_var($v, FILTER_VALIDATE_EMAIL) ? $v : '',
                 'time' => preg_match('/^\d{2}:\d{2}$/', (string) $v) ? $v : '06:00',
+                'list' => implode(',', array_values(array_intersect(array_keys(config('store.products')), (array) $v))),
                 default => trim((string) $v),
             };
             if ($key === 'autopay.timing' && !in_array($v, ['issue', 'due'])) $v = 'due';
-            if (in_array($key, ['currencies', 'paystack.currencies'])) $v = strtoupper(preg_replace('/[^A-Za-z,]/', '', $v));
+            if (in_array($key, ['currencies', 'paystack.currencies', 'store.currency'])) $v = strtoupper(preg_replace('/[^A-Za-z,]/', '', $v));
+            if ($key === 'store.currency') $v = substr($v, 0, 3) ?: 'NGN';
+            if ($key === 'store.tlds') $v = implode(',', array_unique(array_filter(array_map(fn ($t) => ltrim(trim($t), '.'), explode(',', strtolower(preg_replace('/[^A-Za-z0-9.,-]/', '', $v)))))));
+            if ($key === 'store.default_ns') $v = implode(',', array_filter(array_map('trim', preg_split('/[\s,]+/', strtolower($v)))));
             Settings::set($key, $v);
         }
         return back()->with('ok', 'Settings saved.');
@@ -61,6 +71,16 @@ class SettingsController extends Controller
         cache()->put('books.banks', $banks, 600);
         session()->flash('books.me', ['me' => $me, 'banks' => count($banks)]);
         return back()->with('ok', 'Connected to Vcloud-Kitbox Books.');
+    }
+
+    /** Load prices and plans from ResellerClub afresh and show what the store will sell. */
+    public function testStore(\App\Services\ResellerClub $rc, \App\Services\StoreCatalog $catalog)
+    {
+        $rc->customerPrices(true);
+        $rc->planDetails(true);
+        session()->flash('rc.report', $catalog->report());
+        Activity::log('refreshed ResellerClub prices');
+        return back()->with('ok', 'Connected to ResellerClub' . ($rc->testMode() ? ' (demo API)' : '') . '. Prices and plans refreshed.');
     }
 
     /** Link unlinked customers to Books clients with exactly the same name (ignoring case and punctuation), and pull their invoices. */

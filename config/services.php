@@ -46,6 +46,14 @@ return [
         'webhook_secret' => env('VCLOUD_BOOKS_WEBHOOK_SECRET'),
     ],
 
+    // ResellerClub (domains, hosting, email, SSL, VPS). The key never reaches the browser: every call goes from this server,
+    // whose public IP must be whitelisted in ResellerClub → Settings → API. RESELLERCLUB_TEST=true uses the demo API (test.httpapi.com).
+    'resellerclub' => [
+        'reseller_id' => env('RESELLERCLUB_RESELLER_ID'),
+        'api_key' => env('RESELLERCLUB_API_KEY'),
+        'test' => (bool) env('RESELLERCLUB_TEST', false),
+    ],
+
     'paystack' => [
         'secret' => env('PAYSTACK_SECRET_KEY'),
         'public' => env('PAYSTACK_PUBLIC_KEY'),
